@@ -1,24 +1,69 @@
 // Base URL: https://http-api-1.zavhorodnii.org
 // Docs:     https://http-api-1.zavhorodnii.org/doc
-const API_URL = "https://http-api-1.zavhorodnii.org"
 const productList = document.getElementById('products')
 const counter = document.getElementById('counter')
 const statuss = document.getElementById('status')
+const loginForm = document.getElementById('login-form')
+const loginInput = document.getElementById('login-input')
+const passwordInput = document.getElementById('password-input')
+const submitBtn = document.getElementById('submit-btn')
+const errorP = document.getElementById('error-p')
+const mainEl = document.querySelector('main');
+const userPanel = document.getElementById('user-panel');
+const logoutBtn = document.getElementById('logout-btn');
+
 let LIMIT=3
 let TOTAL = 0
 let MAXPAGE = 0
 let CurrentPage=1;
 let [prevBut,nextBut] = document.querySelectorAll('.pagination-btn');
 async function getProducts(page=1, limit=LIMIT){
-    let url = `${API_URL}/api/products?page=${page}&limit=${limit}`;
-    let response = await fetch(url);
-    if(!response.ok) {
+    let url = `/api/products?page=${page}&limit=${limit}`;
+    let response = await fetch(url,{
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      }
+    });
+    if(response.status===401){
+      showLogin();
+      return null;
+    }
+    if(!response.ok){
        throw new Error("Products aren`t fetched");
     }
     let {data,pagination} = await response.json();
     TOTAL = pagination.total;
     MAXPAGE = Math.ceil(TOTAL/LIMIT)
     return data;
+}
+function decodeToken(token){
+    try{
+      const codedPayload=token.split('.')[1];
+      const payload=JSON.parse(atob(codedPayload));
+      return payload.login;
+    }
+    catch(err){
+      return null;
+    }
+}
+function showLogin() {
+  localStorage.removeItem('token');
+  loginForm.hidden = false;
+  mainEl.hidden = true;
+  userPanel.hidden = true;
+  loginForm.reset();
+}
+function showProducts(token) {
+  const login = decodeToken(token);
+  if (!login) {
+    showLogin();
+    return;
+  }
+  document.getElementById('user-login').innerText = login;
+  loginForm.hidden = true;
+  mainEl.hidden = false;
+  userPanel.hidden = false;
+  main();
 }
 /* <div class="product-top">
             <h2 class="product-title">Wireless Earbuds Mini</h2>
@@ -151,11 +196,12 @@ async function nextclicked(){
 async function init(){
     counter.innerText=`${CurrentPage} / ${MAXPAGE}`
     statuss.innerText=`Showing ${Math.max(LIMIT*CurrentPage-LIMIT+1, 1)}-${Math.min(LIMIT*CurrentPage, TOTAL)} of ${TOTAL} products`
-    prevBut.addEventListener('click',prevclicked);
-    nextBut.addEventListener('click',nextclicked);
+    prevBut.onclick = prevclicked;
+    nextBut.onclick = nextclicked;
 }
 async function loadProducts(){
   let products = await getProducts(CurrentPage);
+  if(!products) return;
   let fragment = new DocumentFragment();
   for(let product of products){
       let productEL = createProductEl(product);
@@ -166,9 +212,42 @@ async function loadProducts(){
   
 }
 async function main(){
+  CurrentPage=1;
   let getTotal = await getProducts();
+  if(!getTotal) return;
 
   init();
   loadProducts();
 }
-main();
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorP.hidden = true;
+  const login = loginInput.value;
+  const password = passwordInput.value;
+  const response = await fetch('/auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ login, password })
+  });
+
+  if(response.status===401) {
+    errorP.hidden = false;
+    return;
+  }
+
+  if (response.ok) {
+    const { token } = await response.json();
+    localStorage.setItem('token', token);
+    showProducts(token);
+  }
+
+  });
+
+logoutBtn.addEventListener('click', showLogin);
+const storedToken = localStorage.getItem('token');
+if (storedToken) {
+  showProducts(storedToken);
+} else {
+  showLogin();
+}

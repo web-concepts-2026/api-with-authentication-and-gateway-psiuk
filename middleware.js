@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
-export function validateJwt(rqequest, reply, done) {
-    const authHeader = rqequest.headers.authorization;
+export async function validateJwt(request, reply) {
+    const authHeader = request.headers.authorization;
     if (!authHeader) {
         reply.status(401);
         reply.send({ error: 'Authorization header missing' });
@@ -15,7 +15,7 @@ export function validateJwt(rqequest, reply, done) {
     const token = parts[1];
     try{
         const payload = jwt.verify(token,process.env.JWT_SECRET);
-        rqequest.user = payload;
+        request.user = payload;
     }
     catch(err){
         reply.status(401);

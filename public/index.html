@@ -19,8 +19,27 @@
       <button type="button" class="wishlist-btn" id="wishlist-btn">
         ♡ Wishlist <span class="badge" id="wishlist-count">0</span>
       </button>
+      <div id="user-panel" hidden>
+        <span id="user-login" style="color: #5eead4; font-weight: 600; margin-right: 10px;"></span>
+        <button type="button" class="wishlist-btn" id="logout-btn">Log out</button>
+      </div>
     </div>
   </header>
+
+  <form id="login-form">
+    <h2>Sign in</h2>
+    <label>
+      Login
+      <input type="text" id="login-input" required>
+    </label>
+    <label>
+      Password
+      <input type="password" id="password-input" required>
+    </label>
+    <button type="submit" id="submit-btn">Log in</button>
+    <p id="error-p" hidden>Wrong login or password</p>
+
+  </form>
 
   <main class="container">
     <div class="catalog-header">
