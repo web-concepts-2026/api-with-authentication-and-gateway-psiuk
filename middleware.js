@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import { verifyToken } from "./jwt.js";
 export async function validateJwt(request, reply) {
     const authHeader = request.headers.authorization;
     if (!authHeader) {
@@ -14,7 +14,7 @@ export async function validateJwt(request, reply) {
     }
     const token = parts[1];
     try{
-        const payload = jwt.verify(token,process.env.JWT_SECRET);
+        const payload = verifyToken(token,process.env.JWT_SECRET);
         request.user = payload;
     }
     catch(err){
