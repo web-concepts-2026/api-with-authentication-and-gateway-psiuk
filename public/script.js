@@ -200,24 +200,26 @@ async function init(){
     nextBut.onclick = nextclicked;
 }
 async function loadProducts(){
-  let products = await getProducts(CurrentPage);
-  if(!products) return;
-  let fragment = new DocumentFragment();
-  for(let product of products){
-      let productEL = createProductEl(product);
-     
-      fragment.appendChild(productEL);
+  try{
+    let products = await getProducts(CurrentPage);
+    if(!products) return;
+    let fragment = new DocumentFragment();
+    for(let product of products){
+        let productEL = createProductEl(product);
+      
+        fragment.appendChild(productEL);
+    }
+    productList.replaceChildren(fragment);
   }
- productList.replaceChildren(fragment);
+  catch(e){
+
+  }
   
 }
 async function main(){
   CurrentPage=1;
-  let getTotal = await getProducts();
-  if(!getTotal) return;
-
+  await loadProducts();
   init();
-  loadProducts();
 }
 
 loginForm.addEventListener('submit', async (e) => {
@@ -232,6 +234,12 @@ loginForm.addEventListener('submit', async (e) => {
   });
 
   if(response.status===401) {
+    errorP.innerText="Wrong login or password";
+    errorP.hidden = false;
+    return;
+  }
+  else if(!response.ok){
+    errorP.innerText='Login failed';
     errorP.hidden = false;
     return;
   }

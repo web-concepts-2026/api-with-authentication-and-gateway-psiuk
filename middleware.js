@@ -14,7 +14,7 @@ export async function validateJwt(request, reply) {
     }
     const token = parts[1];
     try{
-        const payload = verifyToken(token,process.env.JWT_SECRET);
+        const payload = verifyToken(token,process.env.JWT_SECRET,Math.floor(Date.now()/1000));
         request.user = payload;
     }
     catch(err){

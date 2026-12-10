@@ -28,8 +28,9 @@ describe('Test for pure functions',()=>{
             expect(() => verifyToken(token,secretMock,after_15minute)).toThrow('jwt expired');
         });
         test('token will not be valid with another secret',()=>{
+            const nowInSecondsMock = Math.floor(Date.now()/1000);
             const token = signToken(payloadMock,secretMock,{ expiresIn: '15m' });
-            expect(()=>verifyToken(token,secretMock+"A")).toThrow('invalid signature');
+            expect(()=>verifyToken(token,secretMock+"A",nowInSecondsMock)).toThrow('invalid signature');
         });
     });
 });

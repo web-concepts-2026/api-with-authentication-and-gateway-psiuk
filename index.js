@@ -3,7 +3,6 @@ import Fastify from 'fastify'
 import fastifyStatic from '@fastify/static'
 import path from 'path'
 import { authRoutes } from './auth.route.js'
-import { fileURLToPath } from 'url'
 import {apiRoutes} from './route.js'
 
 

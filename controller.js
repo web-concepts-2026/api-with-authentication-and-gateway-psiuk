@@ -8,18 +8,14 @@ export async function getProductsHandler(request, reply) {
         response = await fetch(fullURL);
     }
     catch(err){
-        reply.status(502);
-        throw new Error('Failed to reach API');
+        return reply.status(502).send({error:'Failed to reach API'});
     }
 
 
     if (!response.ok) {
-        reply.status(502);
-        throw new Error("Failed to fetch product");
+        return reply.status(502).send({error:'Failed to fetch product'});
     }
 
     const data = await response.json();
-    reply.status(200);
-    return data;
-
+    return reply.status(200).send(data);
 }
